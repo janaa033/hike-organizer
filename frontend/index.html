@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiking Organizer</title>
+</head>
+<body>
+  <h1>Hiking Trips</h1>
+
+  <ul id="tripsList"></ul>
+
+  <h2>Add New Trip</h2>
+  <form id="tripForm">
+    <input type="text" id="name" placeholder="Trip Name" required />
+    <input type="text" id="location" placeholder="Location" required />
+    <button type="submit">Add Trip</button>
+  </form>
+
+  <script>
+    const tripsList = document.getElementById('tripsList');
+    const tripForm = document.getElementById('tripForm');
+
+    // Load trips from backend
+    async function loadTrips() {
+      const response = await fetch('http://localhost:3000/trips');
+      const trips = await res.json();
+      tripsList.innerHTML = '';
+      trips.forEach(trip => {
+        const li = document.createElement('li');
+        li.textContent = `${trip.name} - ${trip.location}`;
+        tripsList.appendChild(li);
+      });
+    }
+
+    tripForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const location = document.getElementById('location').value;
+
+      await fetch('http://localhost:3000/trips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, location })
+      });
+
+      tripForm.reset();
+      loadTrips();
+    });
+
+    loadTrips();
+  </script>
+</body>
+</html>
